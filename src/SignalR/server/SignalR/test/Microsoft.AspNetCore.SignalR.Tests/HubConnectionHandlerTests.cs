@@ -2800,9 +2800,11 @@ public partial class HubConnectionHandlerTests : VerifiableLoggedTest
 
                 // Echo a bunch of stuff, waiting 10ms between each, until 500ms have elapsed
                 var start = DateTime.UtcNow;
+                var sentCount = 0;
                 while ((DateTime.UtcNow - start).TotalMilliseconds <= 500.0)
                 {
                     await client.SendInvocationAsync("Echo", "foo").DefaultTimeout();
+                    sentCount++;
                     await Task.Delay(10);
                 }
 
@@ -2821,7 +2823,7 @@ public partial class HubConnectionHandlerTests : VerifiableLoggedTest
                     counter += 1;
                     Assert.IsNotType<PingMessage>(message);
                 }
-                Assert.InRange(counter, 1, 50);
+                Assert.Equal(sentCount, counter);
             }
         }
     }
